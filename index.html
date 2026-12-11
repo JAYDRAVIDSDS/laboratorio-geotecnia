@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#556B2F">
+  <title>Ensayos de laboratorio · Laboratorio de Geotecnia UNAL</title>
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+  <header class="barra">
+    <img src="img/escudo_unal.png" alt="Universidad Nacional de Colombia" class="escudo">
+    <div>
+      <div class="lab">Laboratorio de Geotecnia</div>
+      <div class="ensayo" id="subtitulo">Ensayos de laboratorio de suelos</div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Aviso de error en los datos: pide reportar el ensayo al ingeniero de soporte -->
+    <div id="soporte" class="rechazo grande soporte" role="alert" hidden></div>
+    <!-- ======================================================= INICIO -->
+    <section id="v-inicio" class="vista activa">
+      <div id="continuar"></div>
+      <h2 class="titulo-seccion">Nuevo ensayo</h2>
+      <div id="tipos"></div>
+      <div class="tarjeta">
+        <h2>Guías de los ensayos</h2>
+        <p class="ayuda">Paso a paso según la norma INVÍAS (preparación, procedimiento, cálculos e informe).</p>
+        <ul class="lista-simple">
+          <li><a href="guias/Guia_Materia_organica_INV_E-121.pdf" target="_blank" rel="noopener">Materia orgánica por ignición · INV E-121-13</a></li>
+          <li><a href="guias/Guia_Micro-Deval_INV_E-238.pdf" target="_blank" rel="noopener">Micro-Deval · INV E-238-13</a></li>
+          <li><a href="guias/Guia_Corte_directo_CD_INV_E-154.pdf" target="_blank" rel="noopener">Corte directo CD · INV E-154-13</a></li>
+        </ul>
+      </div>
+      <h2 class="titulo-seccion">Ensayos guardados</h2>
+      <div id="lista"></div>
+      <p class="ayuda pie-aviso">Herramienta de apoyo para registrar datos y calcular resultados según las normas INVÍAS. No reemplaza la norma
+        ni es un sistema oficial del laboratorio: el informe debe revisarlo el ingeniero responsable. Los datos se guardan solo en este navegador.</p>
+      <div class="tarjeta">
+        <h2>Copia de seguridad</h2>
+        <p class="ayuda">Exporte todos los ensayos a un archivo .json o restaure una copia.</p>
+        <div class="acciones">
+          <button class="secundario" id="b-exportar">Exportar</button>
+          <label class="boton secundario">Importar<input type="file" id="f-importar" accept=".json,application/json" hidden></label>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================= DATOS (comunes a todos los ensayos) -->
+    <section id="v-datos" class="vista">
+      <div class="tarjeta">
+        <h2>Identificación del ensayo</h2>
+        <div class="rejilla">
+          <label>Informe N°<input data-k="info.informe"></label>
+          <label>Muestra N°<input data-k="info.muestra"></label>
+          <label class="ancho">Cliente / solicitante<input data-k="info.cliente"></label>
+          <label class="ancho">Proyecto<input data-k="info.proyecto"></label>
+          <label>Localización / sondeo<input data-k="info.localizacion"></label>
+          <label>Profundidad (m)<input data-k="info.profundidad" inputmode="decimal"></label>
+          <label>Fecha de ensayo<input data-k="info.fechaEnsayo" type="date"></label>
+          <label>Fecha del informe<input data-k="info.fechaInforme" type="date"></label>
+          <label class="ancho">Descripción de la muestra<textarea data-k="info.descripcion" rows="2"></textarea></label>
+        </div>
+      </div>
+
+      <div class="tarjeta">
+        <h2>Control del documento (SIG)</h2>
+        <p class="ayuda">Datos del encabezado del informe. Si los deja vacíos, queda el espacio para escribirlos.</p>
+        <div class="rejilla">
+          <label>Código del documento<input data-k="info.codigoDoc"></label>
+          <label>Versión<input data-k="info.version"></label>
+          <label>Vigencia<input data-k="info.vigencia" type="date"></label>
+        </div>
+      </div>
+
+      <div class="tarjeta">
+        <h2>Condiciones del ensayo</h2>
+        <div class="rejilla" id="condiciones"></div>
+      </div>
+
+      <div class="tarjeta">
+        <h2>Códigos de los equipos</h2>
+        <p class="ayuda">Puede dejarlos vacíos: en el informe queda el espacio para escribirlos.</p>
+        <div class="rejilla" id="equipos"></div>
+      </div>
+
+      <div class="tarjeta">
+        <h2>Personal</h2>
+        <div class="rejilla">
+          <label class="ancho">Auxiliar de ingeniería encargado<input data-k="personal.auxiliar"></label>
+          <label class="ancho">Ingeniero que revisa<input data-k="personal.ingeniero"></label>
+          <label class="ancho">Coordinador del laboratorio (firma)<input data-k="personal.coordinador"></label>
+        </div>
+        <button class="secundario" id="b-predeterminar">Usar personal y equipos en los ensayos nuevos</button>
+      </div>
+
+      <div class="tarjeta">
+        <h2>Condiciones ambientales</h2>
+        <div class="rejilla">
+          <label>Humedad relativa (%)<input data-k="extra.humedadRelativa" inputmode="decimal"></label>
+          <label>Temperatura (°C)<input data-k="extra.temperatura" inputmode="decimal"></label>
+        </div>
+      </div>
+
+      <div class="tarjeta">
+        <h2>Observaciones</h2>
+        <label class="ancho"><textarea data-k="extra.observaciones" rows="3"></textarea></label>
+      </div>
+    </section>
+
+    <!-- ======================================================= PANTALLAS PROPIAS DEL ENSAYO -->
+    <div id="vistas-ensayo"></div>
+
+    <!-- ======================================================= RESULTADOS -->
+    <section id="v-res" class="vista">
+      <div id="res"></div>
+      <div class="tarjeta"><ul id="r-avisos" class="avisos"></ul></div>
+      <div class="acciones">
+        <button class="principal" id="b-pdf">Generar informe PDF</button>
+        <button class="secundario" id="b-guardar">Guardar ensayo</button>
+      </div>
+    </section>
+  </main>
+
+  <nav class="pestanas" id="pestanas"></nav>
+  <div id="aviso" class="toast"></div>
+
+  <!-- Núcleo de Capacitor 6.2.2 (registerPlugin); en el navegador no hace nada -->
+  <script src="js/capacitor.js"></script>
+  <script src="js/recursos.js"></script>
+  <script src="js/calculo.js"></script>
+  <script src="js/graficas.js"></script>
+  <script src="js/pdf.js"></script>
+  <script src="js/ui.js"></script>
+  <!-- Ensayos en el orden de la lista del laboratorio -->
+  <script src="js/ensayos/humedad.js"></script>
+  <script src="js/ensayos/peso.js"></script>
+  <script src="js/ensayos/gravedad.js"></script>
+  <script src="js/ensayos/limites.js"></script>
+  <script src="js/ensayos/hidrometria.js"></script>
+  <script src="js/ensayos/organica.js"></script>
+  <script src="js/ensayos/equivalente.js"></script>
+  <script src="js/ensayos/microdeval.js"></script>
+  <script src="js/ensayos/proctor.js"></script>
+  <script src="js/ensayos/inconfinada.js"></script>
+  <script src="js/ensayos/consolidacion.js"></script>
+  <script src="js/ensayos/corte.js"></script>
+  <script src="js/ensayos/triaxial.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
